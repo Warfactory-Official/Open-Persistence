@@ -1,8 +1,12 @@
 # Open Persistence
 
-Logging out no longer takes you out of the world. When a player leaves a multiplayer server, a **body** stays behind where they stood: same skin, same name, wearing their armour and holding their items. It stays there until they come back, and anyone can kill it while they are gone.
+Logging out no longer takes you out of the world. When a player leaves a multiplayer server, a **body** stays behind
+where they stood.
 
 An open-source reimplementation of *Persistent Players*.
+
+![showcase](docs/leave-and-return.gif)
+
 
 ## How it works
 
@@ -46,12 +50,6 @@ All of these are optional. Open Persistence detects them when they are installed
 | [Corpse](https://www.curseforge.com/minecraft/mc-mods/corpse) | 1.20.1+ Forge / NeoForge | A killed body leaves a corpse holding the player's items. Chosen over GraveStone when both are installed. |
 | [GraveStone](https://www.curseforge.com/minecraft/mc-mods/gravestone-mod) | 1.20.1+ Forge / NeoForge | A killed body leaves a grave holding the player's items. |
 | wflib, WFMedical and wflib content packs (e.g. MineAssault) | 1.21.1 NeoForge | See below. |
-
-With **wflib** (needs 1.8.49 or newer) on 1.21.1 NeoForge:
-- The body's armour stops hits the same way it does on a player, and wears down. That wear stays when the player logs back in.
-- The body shows the player's worn backpack, plate carrier (with its plates) and mask, and carries them back on login.
-- A killed body becomes a wflib corpse holding everything the player had, worn gear included.
-- With **WFMedical**, hits on the body cause injuries like hits on a player do, and the player keeps their medical state across logout.
 
 Accessory and grave mods only exist for Forge and NeoForge. **On Fabric, accessory support is unavailable and a killed body always drops its items on the ground.**
 
