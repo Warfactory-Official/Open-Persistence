@@ -36,13 +36,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: "1.12.2", loader: forge,    loader_name: Forge,    project: ":1.12.2",          libs: "versions/1.12.2/build/libs",          java: 8,  game_versions: "1.12.2" }
           - { mc: "1.20.1", loader: fabric,   loader_name: Fabric,   project: ":1.20.1:fabric",   libs: "versions/1.20.1/fabric/build/libs",   java: 17, game_versions: "1.20.1" }
           - { mc: "1.20.1", loader: forge,    loader_name: Forge,    project: ":1.20.1:forge",    libs: "versions/1.20.1/forge/build/libs",    java: 17, game_versions: "1.20.1" }
           - { mc: "1.21.1", loader: fabric,   loader_name: Fabric,   project: ":1.21.1:fabric",   libs: "versions/1.21.1/fabric/build/libs",   java: 21, game_versions: "1.21.1" }
           - { mc: "1.21.1", loader: neoforge, loader_name: NeoForge, project: ":1.21.1:neoforge", libs: "versions/1.21.1/neoforge/build/libs", java: 21, game_versions: "1.21.1" }
           - { mc: "26.1",   loader: fabric,   loader_name: Fabric,   project: ":26.1:fabric",     libs: "versions/26.1/fabric/build/libs",     java: 21, game_versions: "26.1" }
           - { mc: "26.1",   loader: neoforge, loader_name: NeoForge, project: ":26.1:neoforge",   libs: "versions/26.1/neoforge/build/libs",   java: 21, game_versions: "26.1" }
+          - { mc: "26.2",   loader: fabric,   loader_name: Fabric,   project: ":26.2:fabric",     libs: "versions/26.2/fabric/build/libs",     java: 21, game_versions: "26.2" }
+          - { mc: "26.2",   loader: neoforge, loader_name: NeoForge, project: ":26.2:neoforge",   libs: "versions/26.2/neoforge/build/libs",   java: 21, game_versions: "26.2" }
+          - { mc: "26.3",   loader: fabric,   loader_name: Fabric,   project: ":26.3:fabric",     libs: "versions/26.3/fabric/build/libs",     java: 21, game_versions: "26.3" }
+          - { mc: "26.3",   loader: neoforge, loader_name: NeoForge, project: ":26.3:neoforge",   libs: "versions/26.3/neoforge/build/libs",   java: 21, game_versions: "26.3" }
 
     env:
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}

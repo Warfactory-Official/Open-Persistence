@@ -131,6 +131,7 @@ public final class PersistentPlayerManager {
     private static void restorePlayer(PersistentPlayerEntity.Restore state, ServerPlayer player) {
         player.setHealth(state.health());
         PersistentPlayerEntity.applyArmor(player, state.armor());
+        Services.CURIOS.wear(player, state.gear());
         player.setAirSupply(state.air());
         player.setRemainingFireTicks(state.fire());
         for (MobEffectInstance effect : state.effects()) {
@@ -175,11 +176,17 @@ public final class PersistentPlayerManager {
         syncBodyLocation(body, offline -> {
             offline.setHealth(0.0F);
             PersistentPlayerEntity.applyArmor(offline, worn.armor());
+            Services.CURIOS.wear(offline, worn.gear());
             if (Services.GRAVE.claim(body, offline, body.profile())) {
                 claimed[0] = true;
                 return;
             }
             for (ItemStack stack : body.getExtraItems()) {
+                if (!stack.isEmpty()) {
+                    drops.add(stack.copy());
+                }
+            }
+            for (ItemStack stack : worn.gear()) {
                 if (!stack.isEmpty()) {
                     drops.add(stack.copy());
                 }

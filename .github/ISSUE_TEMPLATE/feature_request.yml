@@ -32,10 +32,11 @@ body:
       label: Which Minecraft version(s) does this concern?
       multiple: true
       options:
-        - "1.12.2"
         - "1.20.1"
         - "1.21.1"
         - "26.1"
+        - "26.2"
+        - "26.3"
         - "All / not version-specific"
     validations:
       required: true

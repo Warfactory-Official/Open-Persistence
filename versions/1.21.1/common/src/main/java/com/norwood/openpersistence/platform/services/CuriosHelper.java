@@ -26,12 +26,16 @@ public interface CuriosHelper {
         return Collections.emptyList();
     }
 
-    /** Worn backpack as trackers see it (contents stripped), for the body's model; empty without a backpack mod. */
-    default ItemStack backpack(LivingEntity entity) {
-        return ItemStack.EMPTY;
+    /** Worn gear outside equipment and curio slots (wflib {@code WornGear}), fixed order, full stacks (copies). */
+    default List<ItemStack> worn(LivingEntity entity) {
+        return Collections.emptyList();
     }
 
-    /** Empty every curio slot of the entity (used on the offline player when the body dies). */
+    /** {@code entity}'s worn gear := {@code worn} ({@link #worn} order). */
+    default void wear(LivingEntity entity, List<ItemStack> worn) {
+    }
+
+    /** Empty every curio and worn-gear slot of the entity (used on the offline player when the body dies). */
     default void clear(LivingEntity entity) {
     }
 }

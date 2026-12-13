@@ -161,8 +161,6 @@ prism {
         description = "Open source reimplementation of Persistent Players, with fixes and mod compatibility."
         license = "GPL-3.0"
         author("MrNorwood")
-        author("dudumalah")
-        author("fyrstikkeske")
     }
 
     // Curios (and other accessory mods) are pulled from the Modrinth maven.
@@ -206,7 +204,7 @@ prism {
                     maven("https://repo.warfactory.co/snapshots") { content { includeGroup("com.wf.wflib") } }
                 }
                 dependencies {
-                    "compileOnly"("com.wf.wflib:wflib:1.8.38-SNAPSHOT") { isTransitive = false }
+                    "compileOnly"("com.wf.wflib:wflib:1.8.49-SNAPSHOT") { isTransitive = false }
                 }
             }
         }
@@ -300,6 +298,42 @@ prism {
                 // modRuntimeOnly("curse.maven:gravestone-mod-238551:8056350")
             }
             // A second dev client (`runClient2`, logged in as "Player2") for testing persistent bodies.
+            rawProject { registerSecondClientMdg("neoForge"); configureOfflineServer() }
+        }
+    }
+
+    version("26.2") {
+        fabric {
+            loaderVersion = "0.18.6"
+            fabricApi("0.161.2+26.2")
+            rawProject { registerSecondClientLoom(); configureOfflineServer() }
+        }
+        neoforge {
+            loaderVersion = "26.2.0.95"
+            dependencies {
+                modCompileOnly("maven.modrinth:curios:16.0.0+26.2")
+                modCompileOnly("maven.modrinth:corpse:neoforge-1.1.22+26.2")
+                modCompileOnly("maven.modrinth:gravestone-mod:neoforge-1.0.40+26.2")
+                modRuntimeOnly("maven.modrinth:corpse:neoforge-1.1.22+26.2")
+            }
+            rawProject { registerSecondClientMdg("neoForge"); configureOfflineServer() }
+        }
+    }
+
+    version("26.3") {
+        fabric {
+            loaderVersion = "0.20.1"
+            fabricApi("0.169.4+26.3")
+            rawProject { registerSecondClientLoom(); configureOfflineServer() }
+        }
+        neoforge {
+            loaderVersion = "26.3.0.119"
+            dependencies {
+                modCompileOnly("maven.modrinth:curios:17.0.2+26.3")
+                modCompileOnly("maven.modrinth:corpse:neoforge-1.1.22+26.3")
+                modCompileOnly("maven.modrinth:gravestone-mod:neoforge-1.0.41+26.3")
+                modRuntimeOnly("maven.modrinth:corpse:neoforge-1.1.22+26.3")
+            }
             rawProject { registerSecondClientMdg("neoForge"); configureOfflineServer() }
         }
     }

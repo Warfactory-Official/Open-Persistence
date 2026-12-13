@@ -33,13 +33,16 @@ jobs:
       - name: Build
         run: >
           bash gradlew --no-daemon -PmodVersion=1.0.0-SNAPSHOT
-          :1.12.2:build
           :1.20.1:fabric:build
           :1.20.1:forge:build
           :1.21.1:fabric:build
           :1.21.1:neoforge:build
           :26.1:fabric:build
           :26.1:neoforge:build
+          :26.2:fabric:build
+          :26.2:neoforge:build
+          :26.3:fabric:build
+          :26.3:neoforge:build
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
@@ -47,13 +50,16 @@ jobs:
           name: snapshot-jars
           if-no-files-found: error
           path: |
-            versions/1.12.2/build/libs/*.jar
             versions/1.20.1/fabric/build/libs/*.jar
             versions/1.20.1/forge/build/libs/*.jar
             versions/1.21.1/fabric/build/libs/*.jar
             versions/1.21.1/neoforge/build/libs/*.jar
             versions/26.1/fabric/build/libs/*.jar
             versions/26.1/neoforge/build/libs/*.jar
+            versions/26.2/fabric/build/libs/*.jar
+            versions/26.2/neoforge/build/libs/*.jar
+            versions/26.3/fabric/build/libs/*.jar
+            versions/26.3/neoforge/build/libs/*.jar
             !versions/**/build/libs/*-dev.jar
             !versions/**/build/libs/*-sources.jar
             !versions/**/build/libs/*-javadoc.jar
@@ -92,5 +98,5 @@ jobs:
           gh release create "$SNAPSHOT_TAG" "${jars[@]}" \
             --target "$GITHUB_SHA" \
             --title "Snapshots" \
-            --notes "Rolling snapshot build of Open Persistence for Minecraft 1.12.2, 1.20.1, 1.21.1 and 26.1 from commit $GITHUB_SHA." \
+            --notes "Rolling snapshot build of Open Persistence for Minecraft 1.20.1, 1.21.1, 26.1, 26.2 and 26.3 from commit $GITHUB_SHA." \
             --prerelease
