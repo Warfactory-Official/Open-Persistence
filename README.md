@@ -23,7 +23,9 @@ An open-source reimplementation of *Persistent Players*.
 
 **On login** the player takes over the body: they appear where it is now, with its current health, effects, and any wear their armour took. The body disappears.
 
-**If the body is killed** the player's inventory, armour and accessories drop where it died, or go into a grave or corpse if a supported grave mod is installed. The player's save is updated, so they come back dead and respawn as normal. Nothing is duplicated if the player rejoins at the same moment the body dies.
+**If the body is killed** the player's inventory, armour and accessories drop where it died, or go into a grave or
+corpse if a supported grave mod is installed. The player's save is updated, so they come back dead and respawn as
+normal.
 
 **Not affected:**
 - single-player worlds, including worlds opened to LAN (bodies only appear on a dedicated server)
@@ -31,8 +33,6 @@ An open-source reimplementation of *Persistent Players*.
 - players in creative mode, unless `persist_creative_players` is on. A creative player's body cannot be damaged.
 
 ## Downloads
-
-Each jar is built for one Minecraft version and one loader. Pick the one that matches both. It must be installed on the server **and** on every client.
 
 | Minecraft | Loaders |
 |---|---|
