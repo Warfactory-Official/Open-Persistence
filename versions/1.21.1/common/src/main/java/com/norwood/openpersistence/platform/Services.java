@@ -1,22 +1,19 @@
 package com.norwood.openpersistence.platform;
 
 import com.norwood.openpersistence.Openpersistence;
-import com.norwood.openpersistence.platform.services.CuriosHelper;
-import com.norwood.openpersistence.platform.services.GraveHelper;
+import com.norwood.openpersistence.platform.services.EstatePlatform;
 import com.norwood.openpersistence.platform.services.IPlatformHelper;
+import com.norwood.openpersistence.platform.services.LoadoutPlatform;
+import com.norwood.openpersistence.platform.services.OwnerThread;
 
 import java.util.ServiceLoader;
 
-/**
- * Loads the loader-specific service implementations via {@link ServiceLoader}.
- * This is the standard MultiLoader-template pattern that Prism's common source layout
- * relies on (common code is compiled directly into each loader, no @ExpectPlatform).
- */
 public final class Services {
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
-    public static final CuriosHelper CURIOS = load(CuriosHelper.class);
-    public static final GraveHelper GRAVE = load(GraveHelper.class);
+    public static final LoadoutPlatform LOADOUT = load(LoadoutPlatform.class);
+    public static final EstatePlatform ESTATE = load(EstatePlatform.class);
+    public static final OwnerThread OWNER_THREAD = load(OwnerThread.class);
 
     private Services() {
     }

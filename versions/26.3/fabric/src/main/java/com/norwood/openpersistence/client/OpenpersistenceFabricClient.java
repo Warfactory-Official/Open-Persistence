@@ -8,6 +8,6 @@ public class OpenpersistenceFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        EntityRendererRegistry.register(OpenpersistenceFabric.PERSISTENT_PLAYER, PersistentPlayerRenderer::new);
+        EntityRendererRegistry.register(OpenpersistenceFabric.PERSISTENT_PLAYER, BodyRenderer::new);
     }
 }

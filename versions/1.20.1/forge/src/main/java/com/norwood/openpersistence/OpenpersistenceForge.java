@@ -1,13 +1,14 @@
 package com.norwood.openpersistence;
 
 import com.norwood.openpersistence.entity.ModEntities;
-import com.norwood.openpersistence.entity.PersistentPlayerEntity;
+import com.norwood.openpersistence.entity.Body;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -25,9 +26,9 @@ public class OpenpersistenceForge {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Openpersistence.MOD_ID);
 
-    public static final RegistryObject<EntityType<PersistentPlayerEntity>> PERSISTENT_PLAYER =
+    public static final RegistryObject<EntityType<Body>> PERSISTENT_PLAYER =
             ENTITIES.register(ModEntities.PERSISTENT_PLAYER_ID, () -> EntityType.Builder
-                    .<PersistentPlayerEntity>of(PersistentPlayerEntity::new, MobCategory.CREATURE)
+                    .<Body>of(Body::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(8)
                     .updateInterval(1)
@@ -51,13 +52,18 @@ public class OpenpersistenceForge {
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
-        event.put(PERSISTENT_PLAYER.get(), PersistentPlayerEntity.createAttributes().build());
+        event.put(PERSISTENT_PLAYER.get(), Body.createAttributes().build());
     }
 
     private void onConfig(ModConfigEvent event) {
         if (event.getConfig().getSpec() == ForgeConfig.SPEC) {
             ForgeConfig.sync();
         }
+    }
+
+    @SubscribeEvent
+    public void onServerStarted(ServerStartedEvent event) {
+        PersistentPlayerManager.onServerStarted(event.getServer());
     }
 
     @SubscribeEvent

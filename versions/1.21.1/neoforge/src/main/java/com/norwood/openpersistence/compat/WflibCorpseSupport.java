@@ -13,8 +13,8 @@ final class WflibCorpseSupport {
     private WflibCorpseSupport() {
     }
 
-    static boolean claim(LivingEntity body, ServerPlayer offline, GameProfile profile) {
-        return Corpses.claim(offline, profile, body);
+    static Runnable take(LivingEntity body, ServerPlayer offline, GameProfile profile) {
+        return Corpses.take(offline, profile, body);
     }
 
     static void onOwner(Entity body, Runnable work) {

@@ -16,7 +16,7 @@ public final class OpenpersistenceNeoForgeClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(OpenpersistenceNeoForge.PERSISTENT_PLAYER.get(), PersistentPlayerRenderer::new);
+        event.registerEntityRenderer(OpenpersistenceNeoForge.PERSISTENT_PLAYER.get(), BodyRenderer::new);
     }
 
     @SubscribeEvent

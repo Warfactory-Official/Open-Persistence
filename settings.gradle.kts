@@ -11,13 +11,14 @@ pluginManagement {
 }
 
 plugins {
-    // 1.0.0+ is required for Gradle 9: 0.9.0 hard-references JvmVendorSpec.IBM_SEMERU,
-    // which Gradle 9 removed, crashing toolchain resolution (e.g. the 1.12.2 Java 8 toolchain).
+    // >= 1.0.0: 0.9.0 references JvmVendorSpec.IBM_SEMERU (removed in Gradle 9) => toolchain resolution crash.
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("dev.prism.settings") version "+"
 }
 
 rootProject.name = "persistence"
+
+include(":core")
 
 prism {
     version("1.21.1") {

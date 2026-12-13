@@ -15,6 +15,6 @@ public final class OpenpersistenceForgeClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(OpenpersistenceForge.PERSISTENT_PLAYER.get(), PersistentPlayerRenderer::new);
+        event.registerEntityRenderer(OpenpersistenceForge.PERSISTENT_PLAYER.get(), BodyRenderer::new);
     }
 }

@@ -1,6 +1,6 @@
 package com.norwood.openpersistence.client;
 
-import com.norwood.openpersistence.entity.PersistentPlayerEntity;
+import com.norwood.openpersistence.entity.Body;
 import com.wf.wflib.backpack.api.WornGear;
 import com.wf.wflib.backpack.api.client.BackpackLayer;
 import com.wf.wflib.backpack.client.BackpackClient;
@@ -16,9 +16,9 @@ final class WflibBodyLayers {
     private WflibBodyLayers() {
     }
 
-    static void add(EntityRenderersEvent.AddLayers event, EntityType<PersistentPlayerEntity> type) {
+    static void add(EntityRenderersEvent.AddLayers event, EntityType<Body> type) {
         if (WFSystems.enabled("backpack")) {
-            LivingEntityRenderer<PersistentPlayerEntity, PlayerModel<PersistentPlayerEntity>> renderer = event.getRenderer(type);
+            LivingEntityRenderer<Body, PlayerModel<Body>> renderer = event.getRenderer(type);
             for (WornGear gear : WornGear.values()) {
                 renderer.addLayer(new BackpackLayer<>(renderer, gear::worn, BackpackClient.slot(gear),
                         BackpackClient.anchor(gear), body -> false, null));
