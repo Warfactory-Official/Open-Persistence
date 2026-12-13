@@ -20,7 +20,19 @@ wfBuild(
     ],
     tagRolling: [
         tag: 'wf', jdk: '25', build: ':1.20.1:forge:build -PmodVersion=1.1.0 --no-daemon',
-        stage: 'cp "$(find versions/1.20.1/forge/build/libs -name \'*.jar\' ! -name \'*-sources*\' ! -name \'*-dev*\' | head -1)" openpersistence.jar',
+        stage: '''
+src=$(find versions/1.20.1/forge/build/libs -maxdepth 1 -name 'openpersistence-1.20.1-Forge-*.jar' ! -name '*-sources*' ! -name '*-dev*' ! -name '*-slim*' | sort | head -1)
+[ -n "$src" ] || { echo "No release jar in versions/1.20.1/forge/build/libs" >&2; exit 1; }
+cp "$src" openpersistence.jar
+''',
         filesCmd: 'echo openpersistence.jar',
+    ],
+    modRelease: [
+        versionCmd: '''sed -nE 's/^version\\.[^=]+=[[:space:]]*([^[:space:]]+).*/\\1/p' gradle.properties | sort -V | tail -n1''',
+        build: '--no-daemon collectReleaseJars',
+        publish: '--no-daemon publishAllMods',
+        collect: 'mkdir -p dist && cp build/release/*.jar dist/',
+        name: 'Open Persistence @VERSION@',
+        latest: false,
     ],
 )

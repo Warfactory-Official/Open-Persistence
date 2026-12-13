@@ -1,22 +1,26 @@
+# Upload logic: gradle/publish.gradle.kts. Targets already on a site are skipped there => re-runs are safe.
+# Tag = v<highest version.* in gradle.properties>; -alpha* => alpha, -beta*/-pre*/-rc* => beta, else release:
+#     git tag -a v1.1.1 -m "changelog text" && git push origin v1.1.1
+# Changelog: dispatch text > "## <version>" section of CHANGELOG.md > tag message > commit subjects since previous v* tag.
 name: Point Releases
 
-
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
-      release_type:
-        description: "Release channel for CurseForge and Modrinth"
-        required: true
-        default: release
+      type:
+        description: Release channel for CurseForge and Modrinth
         type: choice
-        options:
-          - release
-          - beta
-          - alpha
+        options: [release, beta, alpha]
+        default: release
       changelog:
-        description: "Optional release notes shared by every target published this run. Blank uses a generated note."
-        required: false
-        type: string
+        description: Changelog (blank uses this version's section of CHANGELOG.md, else commit subjects)
+        default: ''
+      dry_run:
+        description: Dry run (build and log the uploads, upload nothing)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,233 +31,92 @@ concurrency:
 
 jobs:
   publish:
-    name: ${{ matrix.mc }} ${{ matrix.loader_name }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { mc: "1.20.1", loader: fabric,   loader_name: Fabric,   project: ":1.20.1:fabric",   libs: "versions/1.20.1/fabric/build/libs",   java: 17, game_versions: "1.20.1" }
-          - { mc: "1.20.1", loader: forge,    loader_name: Forge,    project: ":1.20.1:forge",    libs: "versions/1.20.1/forge/build/libs",    java: 17, game_versions: "1.20.1" }
-          - { mc: "1.21.1", loader: fabric,   loader_name: Fabric,   project: ":1.21.1:fabric",   libs: "versions/1.21.1/fabric/build/libs",   java: 21, game_versions: "1.21.1" }
-          - { mc: "1.21.1", loader: neoforge, loader_name: NeoForge, project: ":1.21.1:neoforge", libs: "versions/1.21.1/neoforge/build/libs", java: 21, game_versions: "1.21.1" }
-          - { mc: "26.1",   loader: fabric,   loader_name: Fabric,   project: ":26.1:fabric",     libs: "versions/26.1/fabric/build/libs",     java: 21, game_versions: "26.1" }
-          - { mc: "26.1",   loader: neoforge, loader_name: NeoForge, project: ":26.1:neoforge",   libs: "versions/26.1/neoforge/build/libs",   java: 21, game_versions: "26.1" }
-          - { mc: "26.2",   loader: fabric,   loader_name: Fabric,   project: ":26.2:fabric",     libs: "versions/26.2/fabric/build/libs",     java: 21, game_versions: "26.2" }
-          - { mc: "26.2",   loader: neoforge, loader_name: NeoForge, project: ":26.2:neoforge",   libs: "versions/26.2/neoforge/build/libs",   java: 21, game_versions: "26.2" }
-          - { mc: "26.3",   loader: fabric,   loader_name: Fabric,   project: ":26.3:fabric",     libs: "versions/26.3/fabric/build/libs",     java: 21, game_versions: "26.3" }
-          - { mc: "26.3",   loader: neoforge, loader_name: NeoForge, project: ":26.3:neoforge",   libs: "versions/26.3/neoforge/build/libs",   java: 21, game_versions: "26.3" }
-
     env:
-      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-      RELEASE_TYPE: ${{ inputs.release_type }}
-
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Validate publishing configuration
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          set -euo pipefail
-          missing=()
-          [ -n "$CURSEFORGE_PROJECT_ID" ] || missing+=("repository variable CURSEFORGE_PROJECT_ID")
-          [ -n "$MODRINTH_PROJECT_ID" ] || missing+=("repository variable MODRINTH_PROJECT_ID")
-          [ -n "$CURSEFORGE_TOKEN" ] || missing+=("secret CURSEFORGE_TOKEN (upload token)")
-          [ -n "$CURSEFORGE_API_KEY" ] || missing+=("secret CURSEFORGE_API_KEY (read key, https://console.curseforge.com)")
-          [ -n "$MODRINTH_TOKEN" ] || missing+=("secret MODRINTH_TOKEN")
-          if [ "${#missing[@]}" -gt 0 ]; then
-            printf 'Missing required publishing configuration:\n' >&2
-            printf ' - %s\n' "${missing[@]}" >&2
-            exit 1
-          fi
-
-      - name: Resolve target version
-        id: ver
-        env:
-          MC: ${{ matrix.mc }}
-        run: |
-          set -euo pipefail
-          mc_esc=$(printf '%s' "$MC" | sed 's/\./\\./g')
-          version=$(sed -nE "s/^[[:space:]]*version\.${mc_esc}[[:space:]]*=[[:space:]]*([^[:space:]#]+).*/\1/p" gradle.properties | head -n1)
-          if [ -z "$version" ]; then
-            echo "No 'version.$MC' entry found in gradle.properties." >&2
-            exit 1
-          fi
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "version.$MC must be X.Y.Z, got '$version'." >&2
-            exit 1
-          fi
-          {
-            echo "version=$version"
-            echo "jar=openpersistence-${MC}-${{ matrix.loader_name }}-${version}.jar"
-            echo "mr_version=${version}+mc${MC}-${{ matrix.loader }}"
-            echo "tag=${MC}-${{ matrix.loader }}-v${version}"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Check existing releases
-        id: dedup
-        env:
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-          MR_VERSION: ${{ steps.ver.outputs.mr_version }}
-          JAR: ${{ steps.ver.outputs.jar }}
-        run: |
-          set -euo pipefail
-
-          # Shared, descriptive User-Agent for both APIs.
-          UA="OpenPersistence-Release (+https://github.com/${GITHUB_REPOSITORY}; run ${GITHUB_RUN_ID})"
-
-          # api.curseforge.com sits behind CloudFront + AWS WAF, which intermittently returns bodiless
-          # 403s to shared CI IPs — a valid key can succeed on one request and be edge-blocked on the
-          # next (the "works once then 403" symptom). So every CurseForge read retries with backoff
-          # before the job gives up. A real auth failure returns a JSON body, which we surface below.
-          cf_get() {
-            local url="$1" attempt=1 max=6 out code body
-            while :; do
-              out=$(curl -sS -H "x-api-key: ${CURSEFORGE_API_KEY}" \
-                         -H "Accept: application/json" \
-                         -H "User-Agent: ${UA}" \
-                         -w $'\n%{http_code}' "$url") || true
-              code=${out##*$'\n'}
-              body=${out%$'\n'*}
-              [ "$code" = "200" ] && { printf '%s' "$body"; return 0; }
-              if [ "$attempt" -ge "$max" ]; then
-                echo "CurseForge GET failed after ${max} attempts (last HTTP ${code:-none}): $url" >&2
-                echo "Body snippet (empty => CloudFront/WAF edge block, not the key): ${body:0:300}" >&2
-                return 1
-              fi
-              echo "CurseForge GET HTTP ${code:-none} (attempt ${attempt}/${max}); backing off..." >&2
-              sleep $((attempt * 8))
-              attempt=$((attempt + 1))
-            done
-          }
-
-          # Modrinth is keyed by version_number, which we make unique per target (<ver>+mc<mc>-<loader>).
-          # No `|| true`: a failed lookup aborts the job rather than risk a duplicate upload.
-          mr_list=$(curl -fsSL -H "User-Agent: ${UA}" \
-            "https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}/version" \
-            | jq -r '.[].version_number')
-          if printf '%s\n' "$mr_list" | grep -Fxq "$MR_VERSION"; then mr_have=yes; else mr_have=no; fi
-
-          # CurseForge has no version_number; the file name (which embeds mc + loader + version) is the
-          # unique key. The upload token can't read files, so this uses the separate Core API key and
-          # pages through the mod's files, pacing requests to avoid tripping the rate-based WAF rule.
-          cf_have=no
-          index=0
-          while :; do
-            page=$(cf_get "https://api.curseforge.com/v1/mods/${CURSEFORGE_PROJECT_ID}/files?pageSize=50&index=${index}")
-            names=$(echo "$page" | jq -r '.data[].fileName')
-            if printf '%s\n' "$names" | grep -Fxq "$JAR"; then cf_have=yes; break; fi
-            count=$(echo "$page" | jq '.data | length')
-            [ "$count" -lt 50 ] && break
-            index=$((index + 50))
-            [ "$index" -ge 2000 ] && break
-            sleep 1
-          done
-
-          publish_mr=$([ "$mr_have" = no ] && echo true || echo false)
-          publish_cf=$([ "$cf_have" = no ] && echo true || echo false)
-          {
-            echo "publish_mr=$publish_mr"
-            echo "publish_cf=$publish_cf"
-          } >> "$GITHUB_OUTPUT"
-
-          if [ "$publish_mr" = false ] && [ "$publish_cf" = false ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Skipped::${{ matrix.mc }} ${{ matrix.loader_name }} ${{ steps.ver.outputs.version }} is already on both CurseForge and Modrinth."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Publishing::${{ matrix.mc }} ${{ matrix.loader_name }} ${{ steps.ver.outputs.version }} -> Modrinth=$publish_mr CurseForge=$publish_cf"
-          fi
-
-      - name: Set up Java
-        if: steps.dedup.outputs.skip != 'true'
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
           cache: gradle
 
-      - name: Build
-        if: steps.dedup.outputs.skip != 'true'
-        run: bash gradlew --no-daemon ${{ matrix.project }}:build
-
-      - name: Verify jar
-        if: steps.dedup.outputs.skip != 'true'
+      - name: Release settings
+        id: cfg
         env:
-          JAR_PATH: ${{ matrix.libs }}/${{ steps.ver.outputs.jar }}
+          INPUT_TYPE: ${{ inputs.type }}
+          INPUT_CHANGELOG: ${{ inputs.changelog }}
+          INPUT_DRY: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          if [ ! -f "$JAR_PATH" ]; then
-            echo "Expected release jar was not produced: $JAR_PATH" >&2
-            ls -la "${{ matrix.libs }}" || true
-            exit 1
-          fi
-
-      - name: Release notes
-        if: steps.dedup.outputs.skip != 'true'
-        env:
-          CHANGELOG_INPUT: ${{ inputs.changelog }}
-          MC: ${{ matrix.mc }}
-          LOADER_NAME: ${{ matrix.loader_name }}
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          if [ -n "$CHANGELOG_INPUT" ]; then
-            printf '%s\n' "$CHANGELOG_INPUT" > dist/notes.md
+          version=$(sed -nE 's/^version\.[^=]+=[[:space:]]*([^[:space:]]+).*/\1/p' gradle.properties | sort -V | tail -n1)
+          [ -n "$version" ] || { echo "::error::No version.* in gradle.properties"; exit 1; }
+          changelog="$RUNNER_TEMP/changelog.md"
+          : > "$changelog"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            tag="$GITHUB_REF_NAME"
+            case "$tag" in
+              "v$version"|"v$version"-*) ;;
+              *) echo "::error::Tag $tag does not match highest version.* $version in gradle.properties"; exit 1 ;;
+            esac
+            case "$tag" in *alpha*) type=alpha ;; *beta*|*pre*|*rc*) type=beta ;; *) type=release ;; esac
+            # actions/checkout fetches the tag as a lightweight ref; fetch the annotated object for its message.
+            git fetch --force origin "refs/tags/$tag:refs/tags/$tag"
+            git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN PGP SIGNATURE-----/,$d' > "$changelog"
+            dry=false
           else
-            printf 'Open Persistence %s for Minecraft %s %s.\n' "$VERSION" "$MC" "$LOADER_NAME" > dist/notes.md
+            tag="v$version"
+            type="$INPUT_TYPE"
+            printf '%s\n' "$INPUT_CHANGELOG" > "$changelog"
+            dry="$INPUT_DRY"
           fi
+          if [ -f CHANGELOG.md ] && { [ "$GITHUB_EVENT_NAME" = push ] || [ -z "$INPUT_CHANGELOG" ]; }; then
+            awk -v v="$version" '
+              /^## / { h=$2; gsub(/[][]/, "", h); sub(/^v/, "", h); if (on) exit; on = (h == v); next }
+              on' CHANGELOG.md > "$RUNNER_TEMP/section.md"
+            if [ -n "$(tr -d '[:space:]' < "$RUNNER_TEMP/section.md")" ]; then mv "$RUNNER_TEMP/section.md" "$changelog"; fi
+          fi
+          if [ -z "$(tr -d '[:space:]' < "$changelog")" ]; then changelog=""; fi
+          {
+            echo "version=$version"; echo "tag=$tag"; echo "type=$type"
+            echo "changelog=$changelog"; echo "dry=$dry"
+          } >> "$GITHUB_OUTPUT"
+          echo "Open Persistence $version ($type), tag $tag, dry run=$dry"
 
-      - name: Publish to CurseForge / Modrinth
-        if: steps.dedup.outputs.skip != 'true'
-        uses: Kira-NT/mc-publish@v3.3.1
-        with:
-          # An empty id makes mc-publish skip that platform, so a target already present on one
-          # platform is only uploaded to the other.
-          curseforge-id: ${{ steps.dedup.outputs.publish_cf == 'true' && env.CURSEFORGE_PROJECT_ID || '' }}
-          curseforge-token: ${{ steps.dedup.outputs.publish_cf == 'true' && secrets.CURSEFORGE_TOKEN || '' }}
-          modrinth-id: ${{ steps.dedup.outputs.publish_mr == 'true' && env.MODRINTH_PROJECT_ID || '' }}
-          modrinth-token: ${{ steps.dedup.outputs.publish_mr == 'true' && secrets.MODRINTH_TOKEN || '' }}
-          files: ${{ matrix.libs }}/${{ steps.ver.outputs.jar }}
-          name: Open Persistence ${{ steps.ver.outputs.version }} for Minecraft ${{ matrix.mc }} ${{ matrix.loader_name }}
-          curseforge-version: ${{ steps.ver.outputs.version }}
-          modrinth-version: ${{ steps.ver.outputs.mr_version }}
-          version-type: ${{ env.RELEASE_TYPE }}
-          changelog-file: dist/notes.md
-          loaders: ${{ matrix.loader }}
-          environment: client | server
-          game-versions: "${{ matrix.game_versions }}"
-          java: ${{ matrix.java }}
-          retry-attempts: 3
-          retry-delay: 10000
+      - name: Build
+        run: bash gradlew --no-daemon collectReleaseJars
 
+      - name: Publish
+        env:
+          CHANGELOG_FILE: ${{ steps.cfg.outputs.changelog }}
+        run: |
+          bash gradlew --no-daemon publishAllMods \
+            -Ppublish.type=${{ steps.cfg.outputs.type }} \
+            -Ppublish.dryRun=${{ steps.cfg.outputs.dry }} \
+            ${CHANGELOG_FILE:+-Ppublish.changelogFile=$CHANGELOG_FILE}
+
+      # --latest=false: `wf` stays Latest for the pack.
       - name: GitHub release
-        if: steps.dedup.outputs.skip != 'true'
+        if: steps.cfg.outputs.dry != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ steps.ver.outputs.tag }}
-          TITLE: Open Persistence ${{ steps.ver.outputs.version }} (${{ matrix.mc }} ${{ matrix.loader_name }})
-          JAR_PATH: ${{ matrix.libs }}/${{ steps.ver.outputs.jar }}
+          TAG: ${{ steps.cfg.outputs.tag }}
+          TYPE: ${{ steps.cfg.outputs.type }}
+          CHANGELOG_FILE: ${{ steps.cfg.outputs.changelog }}
+          VERSION: ${{ steps.cfg.outputs.version }}
         run: |
           set -euo pipefail
+          flags=(--target "$GITHUB_SHA" --title "Open Persistence $VERSION" --latest=false)
+          [ "$TYPE" = release ] || flags+=(--prerelease)
+          if [ -n "$CHANGELOG_FILE" ]; then flags+=(--notes-file "$CHANGELOG_FILE"); else flags+=(--generate-notes); fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR_PATH" --clobber
+            gh release upload "$TAG" build/release/*.jar --clobber
           else
-            gh release create "$TAG" "$JAR_PATH" \
-              --target "$GITHUB_SHA" \
-              --title "$TITLE" \
-              --notes-file dist/notes.md \
-              --latest=false
+            gh release create "$TAG" build/release/*.jar "${flags[@]}"
           fi

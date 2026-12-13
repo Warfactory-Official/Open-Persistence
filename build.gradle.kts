@@ -339,3 +339,5 @@ prism {
     }
 
 }
+
+apply(from = "gradle/publish.gradle.kts")
