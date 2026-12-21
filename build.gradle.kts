@@ -180,7 +180,7 @@ prism {
                     maven("https://repo.warfactory.co/snapshots") { content { includeGroup("com.wf.wflib") } }
                 }
                 dependencies {
-                    "compileOnly"("com.wf.wflib:wflib:1.8.50-SNAPSHOT") { isTransitive = false }
+                    "compileOnly"("com.wf.wflib:wflib-neoforge-1.21.1:1.8.50-SNAPSHOT") { isTransitive = false }
                 }
             }
         }

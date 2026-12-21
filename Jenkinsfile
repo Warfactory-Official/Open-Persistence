@@ -6,6 +6,8 @@ def libs = 'versions/1.12.2/build/libs versions/1.20.1/fabric/build/libs version
 
 wfBuild(
     repo: 'Open-Persistence',
+    upstream: ['WfLib/main'],
+    await: ['WfLib/main'],
     jdk: '25',
     branches: ['main', 'master'],
     build: '--no-daemon -PmodVersion=1.0.0-SNAPSHOT :1.12.2:build :1.20.1:fabric:build :1.20.1:forge:build ' +
