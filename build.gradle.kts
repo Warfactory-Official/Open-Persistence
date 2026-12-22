@@ -143,7 +143,7 @@ prism {
         modId = "openpersistence"
         name = "Open Persistence"
         description = "Open source reimplementation of Persistent Players, with fixes and mod compatibility."
-        license = "GPL-3.0"
+        license = "LGPL-3.0-only"
         author("MrNorwood")
     }
 

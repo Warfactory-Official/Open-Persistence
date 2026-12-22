@@ -75,7 +75,7 @@ JDK 25: `./gradlew build`. Jars land in `versions/<mc>/<loader>/build/libs/`.
 
 ## License
 
-GPL-3.0
+LGPL-3.0-only
 
 ## Authors
 
