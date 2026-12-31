@@ -4,6 +4,7 @@ license = "${license}"
 
 [[mods]]
 modId = "openpersistence"
+logoFile = "openpersistence_logo.png"
 version = "${version}"
 displayName = "${mod_name}"
 description = "${description}"

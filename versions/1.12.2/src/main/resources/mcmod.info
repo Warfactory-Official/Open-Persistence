@@ -8,7 +8,7 @@
   "updateUrl": "",
   "authorList": ["MrNorwood", "dudumalah", "fyrstikkeske"],
   "credits": "Max Heinkel for inspiration",
-  "logoFile": "",
+  "logoFile": "openpersistence_logo.png",
   "screenshots": [],
   "dependencies": []
 }]

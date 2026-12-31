@@ -3,6 +3,7 @@
   "id": "openpersistence",
   "version": "${version}",
   "name": "${mod_name}",
+  "icon": "assets/openpersistence/icon.png",
   "description": "${description}",
   "authors": [
     "${mod_author}"
