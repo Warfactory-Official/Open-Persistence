@@ -55,7 +55,8 @@ public final class PersistentPlayerManager {
 
     private static boolean canPersist(ServerPlayer player) {
         MinecraftServer server = player.getServer();
-        if (server == null || server.isSingleplayer() || player.isSpectator()) {
+        boolean bot = player.getClass() != ServerPlayer.class;
+        if (bot || server == null || server.isSingleplayer() || player.isSpectator()) {
             return false;
         }
         return !player.isCreative() || OpenPersistenceConfig.persistCreativePlayers;
